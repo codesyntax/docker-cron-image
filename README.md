@@ -25,7 +25,7 @@ The image follows this *tag* structure for version management:
 
 ### Docker Compose Example
 
-To run your cron jobs, **you must mount your `crontab` file** to the `/etc/crontabs/root` path inside the container.
+To run your cron jobs, **you must mount your `crontab` file** to the `/crontab.txt` path inside the container.
 
 Here is an example of a `docker-compose.yml` file:
 
