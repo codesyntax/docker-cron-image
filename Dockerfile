@@ -1,6 +1,7 @@
-FROM alpine:latest
+FROM alpine:3.25
 RUN apk add --no-cache bash curl cronie docker-cli tzdata
-ENV TZ=Europe/Madrid
+ARG TZ=Europe/Madrid
+ENV TZ=${TZ}
 
 # Copy and ensure correct permissions
 COPY crontab.txt /crontab.txt

@@ -8,6 +8,8 @@ This image is based on **Alpine Linux** and comes with the following tools pre-i
 *   `curl`
 *   `docker-cli` (To manage other Docker containers from within Docker)
 
+The container timezone defaults to `Europe/Madrid` (`TZ=Europe/Madrid`). You can override it at build time with `--build-arg TZ=<timezone>` or at runtime by setting the `TZ` environment variable (for example, `TZ=UTC` under `environment` in your Compose file).
+
 If run without any configuration, the image will display a warning message in the logs every minute, reminding the user to mount their own configuration.
 
 ---
@@ -58,17 +60,25 @@ Example (`crontab.txt`):
 
 This project features an integrated **CI/CD** (Continuous Integration / Continuous Deployment) system using GitHub Actions.
 
-### GitHub Actions Workflow
+### GitHub Actions Workflows
 
-Whenever changes are made to the repository, the process defined in the `.github/workflows/docker-publish.yml` file is triggered.
+All development commits go directly to the `main` branch. Two workflows automate validation and publishing:
+
+#### Build check (`.github/workflows/ci.yml`)
+
+Triggered on every push to the `main` branch. It builds the Docker image from the `Dockerfile` without pushing it, verifying that the image still builds successfully after each commit.
+
+#### Release (`.github/workflows/docker-publish.yml`)
+
+Releases are cut by publishing a GitHub Release/tag, which triggers `.github/workflows/docker-publish.yml` (it can also be triggered manually via `workflow_dispatch`).
 
 The steps of this workflow are as follows:
 
-1.  **Trigger:** Automatically activated when a *push* is made to the `main` branch.
+1.  **Trigger:** Automatically activated when a GitHub Release is published (for a tag), or manually via `workflow_dispatch`.
 2.  **Build:** Builds the Docker image using the `Dockerfile`.
 3.  **Tagging:** Applies two tags to the image:
     * `latest`
     * A unique tag containing the date and commit hash.
 4.  **Publish:** Uploads the image to the **GitHub Container Registry (GHCR)**.
 
-No manual `docker push` command is required; simply pushing the code will make the new version of the image available within a few minutes.
+No manual `docker push` command is required; simply publishing a GitHub Release will make the new version of the image available within a few minutes.
