@@ -24,6 +24,7 @@ The image follows this *tag* structure for version management:
 
 *   **`latest`**: The current, most recent stable version.
 *   **`YYYYMMDD-sha`** (e.g., `20251126-a1b2c3d`): A fixed version that includes the date and commit hash. This ensures that you always run the same image, even if `latest` is updated.
+*   **Release tag** (e.g., `1`, `v1.2.0`): The tag name entered when publishing the GitHub Release. Only applied on release-triggered runs (manual `workflow_dispatch` runs do not have a release tag).
 
 ### Docker Compose Example
 
@@ -34,7 +35,7 @@ Here is an example of a `docker-compose.yml` file:
 ```yaml
 services:
   cron-worker:
-    image: ghcr.io/codesyntax/docker-cron-image:latest
+    image: ghcr.io/codesyntax/cron-runner:latest
     container_name: cron-worker
     restart: unless-stopped
     volumes:
@@ -76,9 +77,10 @@ The steps of this workflow are as follows:
 
 1.  **Trigger:** Automatically activated when a GitHub Release is published (for a tag), or manually via `workflow_dispatch`.
 2.  **Build:** Builds the Docker image using the `Dockerfile`.
-3.  **Tagging:** Applies two tags to the image:
+3.  **Tagging:** Applies up to three tags to the image:
     * `latest`
-    * A unique tag containing the date and commit hash.
+    * A unique tag containing the date and commit hash
+    * The GitHub Release tag name (when triggered by a release).
 4.  **Publish:** Uploads the image to the **GitHub Container Registry (GHCR)**.
 
 No manual `docker push` command is required; simply publishing a GitHub Release will make the new version of the image available within a few minutes.

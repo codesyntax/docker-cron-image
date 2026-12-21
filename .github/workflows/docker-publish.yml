@@ -7,7 +7,8 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  # Published as ghcr.io/codesyntax/cron-runner
+  IMAGE_NAME: codesyntax/cron-runner
 
 jobs:
   build-and-push:
@@ -36,6 +37,7 @@ jobs:
           tags: |
             type=raw,value=latest
             type=sha,prefix={{date 'YYYYMMDD'}}-
+            type=ref,event=tag
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
